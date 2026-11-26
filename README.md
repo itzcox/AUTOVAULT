@@ -51,7 +51,7 @@ Vitest covers catalogue and role logic. It also runs the migration and seed in e
 - `supabase/migrations` holds versioned schema and row-level permissions.
 - `supabase/seed.sql` adds fictional products and stock to a fresh local stack.
 
-The public catalogue sees active products. Only the owner and staff can see draft products and shared stock. Membership reads are limited to the signed-in user's own row. Application roles have read-only database access in Phase 1.
+The public catalogue sees active products. Only the owner and staff can see draft products and shared stock. Membership reads are limited to the signed-in user's own row. The owner can create, edit and publish products. Stock and role assignments still require trusted local administration.
 
 See [Phase 1 roadmap](docs/phase-1.md) for scope, open decisions and the next milestones.
 

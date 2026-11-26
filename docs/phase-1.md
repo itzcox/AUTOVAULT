@@ -10,7 +10,7 @@ Target one Greater Accra shop, 100–500 products, 1–3 staff and one rider. Ke
 
 ## Shared business rules
 
-The current inventory table has one balance per SKU. Before online checkout and POS share stock, add a stock-movement ledger and one transactional entry point for reservations, checkout, POS and releases. Offline POS will need an explicit allocation per device and retry-safe reconciliation before it can sell stock safely. The same business rules and permission checks can serve future Android and iPhone clients through a versioned API.
+The inventory table has one balance per SKU and location, with existing stock assigned to the main shop. Before online checkout and POS share stock, add a stock-movement ledger and one transactional entry point for reservations, checkout, POS and releases. Offline POS will need an explicit allocation per device and retry-safe reconciliation before it can sell stock safely. The same business rules and permission checks can serve future Android and iPhone clients through a versioned API.
 
 The rider role is reserved for access to assigned deliveries. It currently has no access to internal stock. Add delivery ownership policies before exposing customer addresses or phone numbers to any rider workflow. Approved mechanic accounts, unavailable-part requests, refunds, warranty handling and reporting belong to later modules.
 
@@ -33,9 +33,9 @@ The master brief defines nine phases. The month-by-month schedule above groups t
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Project foundation and brand integration | Local storefront and database checks pass. Full Supabase authentication verification is pending because the local container engine is unavailable. |
-| 2 | Storefront | Search and category filtering are available. Product details, expanded filters and the full storefront are pending. |
-| 3 | Inventory and administration | Shared stock schema and a protected inventory view are in place. Warehouse-aware balances, stock movements, catalogue editing, bulk import and multi-role staff permissions are pending. |
-| 4 | Commerce | Cart, guest checkout, orders, Paystack test integration, COD and invoices are pending. |
+| 2 | Storefront | Product pages, part-number search, category, brand and condition filters and price sorting are available locally. Product imagery, availability and remaining storefront content are pending. |
+| 3 | Inventory and administration | Stock balances are scoped to shop locations and the protected inventory shows the balance, location and shelf. A dedicated owner-only product editor supports creation, editing and publication. Stock movements, bulk import and multi-role staff permissions are pending. |
+| 4 | Commerce | A guest cart is available locally with prices read from the catalogue. Account-synced carts, stock reservation, checkout, orders, Paystack, COD and invoices are pending. |
 | 5 | Physical shop operations | POS, offline allocations and reconciliation, and the 80 mm receipt printer integration are pending. |
 | 6 | Delivery | Scheduled slots, routing, rider access and cash reconciliation are pending. |
 | 7 | Customer benefits | Mechanic pricing, loyalty, part requests, warranties and returns are pending. |

@@ -15,6 +15,27 @@ test("loads the sample catalogue and searches within a category", async ({ page 
   await expect(page.getByText("5 parts", { exact: true })).toBeVisible();
 });
 
+test("finds a part by manufacturer number and opens its specifications", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("textbox", { name: /Search by part name/ }).fill("demo-6pk2260");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByText("1 part matching")).toBeVisible();
+  await page.getByRole("link", { name: "Accessory Drive Belt" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Accessory Drive Belt" })).toBeVisible();
+  await expect(page.getByText("DEMO-6PK2260", { exact: true })).toBeVisible();
+  expect((await page.request.get("/parts/unknown")).status()).toBe(404);
+});
+
+test("sorts prices and applies the condition filter", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Sort by").selectOption("price-low");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.locator(".product-card").first()).toContainText("Engine Oil Filter");
+  await page.getByLabel("Condition").selectOption("Used");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByText("No parts match these filters.")).toBeVisible();
+});
+
 test("redirects unauthenticated staff visits to the account page", async ({ page }) => {
   await page.goto("/staff");
   await expect(page).toHaveURL(/\/account$/);
@@ -30,4 +51,18 @@ test("fits the viewport and serves the approved branding", async ({ page }) => {
   await expect.poll(() => logo.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
   expect((await page.request.get("/brand/favicon-32.png")).ok()).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("keeps a guest cart across reloads and recalculates quantity changes", async ({ page }) => {
+  await page.goto("/parts/AV-ENG-005");
+  await page.getByRole("button", { name: "Add to cart" }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await expect(page.getByRole("heading", { name: "Accessory Drive Belt" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue("1");
+  await page.getByRole("spinbutton", { name: "Quantity" }).fill("2");
+  await page.getByRole("button", { name: "Update" }).click();
+  await expect(page.getByText("GH₵240.00", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByText("Your cart is empty.")).toBeVisible();
 });

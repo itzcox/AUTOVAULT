@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { UserRound } from "lucide-react";
+import { ShoppingCart, UserRound } from "lucide-react";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/space-grotesk/wght.css";
 import "./globals.css";
@@ -28,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <nav aria-label="Main navigation">
               <Link href="/#catalogue">Browse parts</Link>
+              <Link href="/cart"><ShoppingCart size={17} aria-hidden /> Cart</Link>
               <Link href="/account"><UserRound size={17} aria-hidden /> Account</Link>
             </nav>
           </div>

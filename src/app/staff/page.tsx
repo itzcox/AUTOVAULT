@@ -23,22 +23,23 @@ export default async function Staff() {
   const client = await sessionClient();
   if (!client) redirect("/account");
   const { data, error } = await client.from("inventory")
-    .select("on_hand,reserved,products(sku,name)").order("product_id").limit(500);
+    .select("on_hand,reserved,location_code,shelf_reference,products(sku,name)").order("product_id").order("location_code").limit(500);
   if (error) throw new Error("Inventory could not be loaded.");
 
   return (
     <section className="shell staff-section">
       <h1>Shop inventory</h1>
+      {session.role === "owner" && <Link href="/staff/products" className={buttonVariants()}>Manage products</Link>}
       <p>Signed in as {session.role}. Stock balances are managed in the local database during Phase 1.</p>
       {data.length ? (
         <div className="table-scroll">
           <table>
             <caption className="sr-only">Shared inventory balances</caption>
-            <thead><tr><th scope="col">Part</th><th scope="col">SKU</th><th scope="col">On hand</th><th scope="col">Reserved</th><th scope="col">Available</th></tr></thead>
+            <thead><tr><th scope="col">Part</th><th scope="col">SKU</th><th scope="col">Location</th><th scope="col">Shelf</th><th scope="col">On hand</th><th scope="col">Reserved</th><th scope="col">Available</th></tr></thead>
             <tbody>{data.map((item) => {
               const product = Array.isArray(item.products) ? item.products[0] : item.products;
-              return <tr key={product.sku}><th scope="row">{product.name}</th><td>{product.sku}</td>
-                <td>{item.on_hand}</td><td>{item.reserved}</td><td>{item.on_hand - item.reserved}</td></tr>;
+              return <tr key={`${product.sku}:${item.location_code}`}><th scope="row">{product.name}</th><td>{product.sku}</td>
+                <td>{item.location_code}</td><td>{item.shelf_reference ?? "—"}</td><td>{item.on_hand}</td><td>{item.reserved}</td><td>{item.on_hand - item.reserved}</td></tr>;
             })}</tbody>
           </table>
         </div>

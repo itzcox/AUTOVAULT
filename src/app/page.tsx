@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Disc3, Filter, Search, Settings, Wrench, Zap } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { catalogFilters, categories, filterProducts, formatPrice } from "@/features/catalog/catalog";
+import { catalogFilters, categories, conditions, filterProducts, formatPrice } from "@/features/catalog/catalog";
 import { readCatalog } from "@/features/catalog/data";
 
 const icons = { Brakes: Disc3, Filters: Filter, Electrical: Zap, Suspension: Wrench, Engine: Settings };
@@ -10,9 +10,9 @@ const icons = { Brakes: Disc3, Filters: Filter, Electrical: Zap, Suspension: Wre
 export const dynamic = "force-dynamic";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
-  const { q, category } = await searchParams;
-  const filters = catalogFilters(q, category);
-  const { products, demo } = await readCatalog();
+  const [{ q, category, ...options }, { products, demo }] = await Promise.all([searchParams, readCatalog()]);
+  const filters = catalogFilters(q, category, options);
+  const brands = [...new Set(products.map((product) => product.brand))].sort();
   const results = filterProducts(products, filters);
   return (
     <>
@@ -31,19 +31,30 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="catalogue-heading">
           <div>
             <h2 id="catalogue-title">Parts catalogue</h2>
-            <p>{demo ? "Sample products and prices for this local preview." : "Local development catalogue. Search by part name, brand or SKU."}</p>
+            <p>{demo ? "Sample products and prices for this local preview." : "Local development catalogue. Search by part name, part number, brand or SKU."}</p>
           </div>
-          <form action="/#catalogue" method="get" className="search-form">
+          <form action="/#catalogue" method="get" className="catalogue-form">
+            <div className="search-form">
             {filters.category && <input type="hidden" name="category" value={filters.category} />}
             <label className="sr-only" htmlFor="part-search">Search by part name, brand or SKU</label>
-            <input id="part-search" name="q" placeholder="Part name, brand or SKU" defaultValue={typeof q === "string" ? q.slice(0, 80) : ""} maxLength={80} />
+            <input id="part-search" name="q" placeholder="Name, part number, brand or SKU" defaultValue={typeof q === "string" ? q.slice(0, 80) : ""} maxLength={80} />
             <Button type="submit"><Search size={17} aria-hidden /> Search</Button>
+            </div>
+            <div className="catalogue-filters">
+              <label>Brand<select name="brand" defaultValue={filters.brand ?? ""}><option value="">All brands</option>{brands.map((brand) => <option key={brand}>{brand}</option>)}</select></label>
+              <label>Condition<select name="condition" defaultValue={filters.condition ?? ""}><option value="">Any condition</option>{conditions.map((condition) => <option key={condition}>{condition}</option>)}</select></label>
+              <label>Sort by<select name="sort" defaultValue={filters.sort ?? ""}><option value="">Default order</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
+            </div>
           </form>
         </div>
         <nav className="category-list" aria-label="Filter by category">
           {[undefined, ...categories].map((item) => {
             const params = new URLSearchParams();
             if (filters.query) params.set("q", filters.query);
+            for (const key of ["brand", "condition", "sort"] as const) {
+              const value = filters[key];
+              if (value) params.set(key, value);
+            }
             if (item) params.set("category", item);
             const Icon = item ? icons[item] : null;
             return <Link key={item ?? "all"} href={`/${params.size ? `?${params}` : ""}#catalogue`}
@@ -61,7 +72,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 <li key={product.sku} className="product-card">
                   <div className="part-icon"><Icon size={26} aria-hidden /></div>
                   <p className="product-category">{product.category} · {product.condition}</p>
-                  <h3>{product.name}</h3>
+                  <h3><Link href={`/parts/${encodeURIComponent(product.sku)}`}>{product.name}</Link></h3>
                   <p className="sku">{product.brand} · {product.sku}</p>
                   <p className="price">{formatPrice(product.price_pesewas)}</p>
                 </li>

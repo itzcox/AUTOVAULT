@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -20,7 +20,8 @@ beforeAll(async () => {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to authenticated;
   `);
-  await db.exec(await readFile("supabase/migrations/20261126175049_foundation.sql", "utf8"));
+  const migrations = (await readdir("supabase/migrations")).filter((file) => file.endsWith(".sql")).sort();
+  for (const file of migrations) await db.exec(await readFile(`supabase/migrations/${file}`, "utf8"));
   await db.exec(await readFile("supabase/seed.sql", "utf8"));
   for (const id of [owner, staff, rider, customer]) await db.query("insert into auth.users values ($1)", [id]);
   for (const [id, role] of [[owner, "owner"], [staff, "staff"], [rider, "rider"]]) {
@@ -64,6 +65,26 @@ describe("foundation migration", () => {
     expect(await asRole("authenticated", customer, "select role from public.staff_memberships")).toEqual([]);
     await expect(asRole("authenticated", staff, "update public.staff_memberships set role = 'owner'")).rejects.toThrow(/permission denied/);
     await expect(asRole("authenticated", owner, "update public.inventory set on_hand = 100")).rejects.toThrow(/permission denied/);
+  });
+
+  it("keeps shop locations and stock private", async () => {
+    const query = "select code from public.shop_locations";
+    await expect(asRole("anon", "", query)).rejects.toThrow(/permission denied/);
+    expect(await asRole("authenticated", customer, query)).toEqual([]);
+    expect(await asRole("authenticated", rider, query)).toEqual([]);
+    expect(await asRole("authenticated", staff, query)).toEqual([{ code: "MAIN" }]);
+    expect(await asRole("authenticated", owner, "select distinct location_code from public.inventory")).toEqual([{ location_code: "MAIN" }]);
+  });
+
+  it("restricts catalogue creation and edits to the owner", async () => {
+    const insert = "insert into public.products (sku,name,brand,category,condition,price_pesewas) values ('AV-TEST','Test part','Demo','Engine','New',100) returning sku";
+    await expect(asRole("authenticated", customer, insert)).rejects.toThrow(/row-level security/);
+    await expect(asRole("authenticated", staff, insert)).rejects.toThrow(/row-level security/);
+    expect(await asRole("authenticated", owner, insert)).toEqual([{ sku: "AV-TEST" }]);
+    const publish = "update public.products set active=true where sku='AV-TEST' returning sku";
+    expect(await asRole("authenticated", staff, publish)).toEqual([]);
+    expect(await asRole("authenticated", owner, publish)).toEqual([{ sku: "AV-TEST" }]);
+    expect(await asRole("anon", "", "select sku from public.products where sku='AV-TEST'")).toEqual([{ sku: "AV-TEST" }]);
   });
 
   it("rejects an impossible reserved balance", async () => {
