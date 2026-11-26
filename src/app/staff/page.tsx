@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { buttonVariants } from "@/components/ui/button";
+import { accountSession } from "@/features/auth/session";
+import { canViewStaff } from "@/features/auth/permissions";
+import { sessionClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Staff area" };
+export const dynamic = "force-dynamic";
+
+export default async function Staff() {
+  const session = await accountSession();
+  if (!session.configured || !session.user) redirect("/account");
+  if (!canViewStaff(session.role)) {
+    return <section className="shell account-section"><div className="account-card">
+      <h1>Staff access required</h1>
+      <p>This area is available to the shop owner and staff.</p>
+      <Link className={buttonVariants()} href="/account">Back to your account</Link>
+    </div></section>;
+  }
+
+  const client = await sessionClient();
+  if (!client) redirect("/account");
+  const { data, error } = await client.from("inventory")
+    .select("on_hand,reserved,products(sku,name)").order("product_id").limit(500);
+  if (error) throw new Error("Inventory could not be loaded.");
+
+  return (
+    <section className="shell staff-section">
+      <h1>Shop inventory</h1>
+      <p>Signed in as {session.role}. Stock balances are managed in the local database during Phase 1.</p>
+      {data.length ? (
+        <div className="table-scroll">
+          <table>
+            <caption className="sr-only">Shared inventory balances</caption>
+            <thead><tr><th scope="col">Part</th><th scope="col">SKU</th><th scope="col">On hand</th><th scope="col">Reserved</th><th scope="col">Available</th></tr></thead>
+            <tbody>{data.map((item) => {
+              const product = Array.isArray(item.products) ? item.products[0] : item.products;
+              return <tr key={product.sku}><th scope="row">{product.name}</th><td>{product.sku}</td>
+                <td>{item.on_hand}</td><td>{item.reserved}</td><td>{item.on_hand - item.reserved}</td></tr>;
+            })}</tbody>
+          </table>
+        </div>
+      ) : <p className="empty">There are no stock records yet.</p>}
+    </section>
+  );
+}

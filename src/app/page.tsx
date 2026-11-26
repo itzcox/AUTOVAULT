@@ -1,0 +1,75 @@
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight, Disc3, Filter, Search, Settings, Wrench, Zap } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { catalogFilters, categories, filterProducts, formatPrice } from "@/features/catalog/catalog";
+import { readCatalog } from "@/features/catalog/data";
+
+const icons = { Brakes: Disc3, Filters: Filter, Electrical: Zap, Suspension: Wrench, Engine: Settings };
+
+export const dynamic = "force-dynamic";
+
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const { q, category } = await searchParams;
+  const filters = catalogFilters(q, category);
+  const { products, demo } = await readCatalog();
+  const results = filterProducts(products, filters);
+  return (
+    <>
+      <section className="hero">
+        <Image src="/brake-assembly.webp" fill priority unoptimized alt="" className="hero-image" sizes="100vw" />
+        <div className="shell hero-inner">
+          <div className="hero-copy">
+            <p className="hero-location">Automotive spare parts · Ghana</p>
+            <h1>Find the right<br /> part for your <em>car.</em></h1>
+            <p>Your trusted source for parts.</p>
+            <Link className={buttonVariants()} href="#catalogue">Browse the catalogue <ArrowRight size={18} aria-hidden /></Link>
+          </div>
+        </div>
+      </section>
+      <section id="catalogue" className="shell catalogue" aria-labelledby="catalogue-title">
+        <div className="catalogue-heading">
+          <div>
+            <h2 id="catalogue-title">Parts catalogue</h2>
+            <p>{demo ? "Sample products and prices for this local preview." : "Local development catalogue. Search by part name, brand or SKU."}</p>
+          </div>
+          <form action="/#catalogue" method="get" className="search-form">
+            {filters.category && <input type="hidden" name="category" value={filters.category} />}
+            <label className="sr-only" htmlFor="part-search">Search by part name, brand or SKU</label>
+            <input id="part-search" name="q" placeholder="Part name, brand or SKU" defaultValue={typeof q === "string" ? q.slice(0, 80) : ""} maxLength={80} />
+            <Button type="submit"><Search size={17} aria-hidden /> Search</Button>
+          </form>
+        </div>
+        <nav className="category-list" aria-label="Filter by category">
+          {[undefined, ...categories].map((item) => {
+            const params = new URLSearchParams();
+            if (filters.query) params.set("q", filters.query);
+            if (item) params.set("category", item);
+            const Icon = item ? icons[item] : null;
+            return <Link key={item ?? "all"} href={`/${params.size ? `?${params}` : ""}#catalogue`}
+              aria-current={filters.category === item ? "true" : undefined}>
+              {Icon && <Icon size={16} aria-hidden />}{item ?? "All parts"}
+            </Link>;
+          })}
+        </nav>
+        <p className="result-count">{results.length} {results.length === 1 ? "part" : "parts"}{filters.query ? ` matching “${filters.query}”` : ""}</p>
+        {results.length ? (
+          <ul className="product-grid">
+            {results.map((product) => {
+              const Icon = icons[product.category];
+              return (
+                <li key={product.sku} className="product-card">
+                  <div className="part-icon"><Icon size={26} aria-hidden /></div>
+                  <p className="product-category">{product.category} · {product.condition}</p>
+                  <h3>{product.name}</h3>
+                  <p className="sku">{product.brand} · {product.sku}</p>
+                  <p className="price">{formatPrice(product.price_pesewas)}</p>
+                </li>
+              );
+            })}
+          </ul>
+        ) : <div className="empty"><p>No parts match these filters.</p><Link href="/#catalogue">Clear search and filters</Link></div>}
+      </section>
+    </>
+  );
+}
