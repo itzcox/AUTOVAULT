@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 test("loads the sample catalogue and searches within a category", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find the right part for your car.");
-  await expect(page.getByText("Sample products and prices for this local preview.")).toBeVisible();
-  await expect(page.getByText("5 parts", { exact: true })).toBeVisible();
+  await expect(page.getByText("Demo products, illustrative photos and sample prices.")).toBeVisible();
+  await expect(page.getByText("18 parts", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Filters", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Engine Oil Filter" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "12V Starter Battery" })).toHaveCount(0);
@@ -12,7 +12,7 @@ test("loads the sample catalogue and searches within a category", async ({ page 
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("No parts match these filters.")).toBeVisible();
   await page.getByRole("link", { name: "Clear search and filters" }).click();
-  await expect(page.getByText("5 parts", { exact: true })).toBeVisible();
+  await expect(page.getByText("18 parts", { exact: true })).toBeVisible();
 });
 
 test("finds a part by manufacturer number and opens its specifications", async ({ page }) => {
@@ -20,9 +20,11 @@ test("finds a part by manufacturer number and opens its specifications", async (
   await page.getByRole("textbox", { name: /Search by part name/ }).fill("demo-6pk2260");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("1 part matching")).toBeVisible();
-  await page.getByRole("link", { name: "Accessory Drive Belt" }).click();
+  await page.getByRole("link", { name: "Accessory Drive Belt", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Accessory Drive Belt" })).toBeVisible();
   await expect(page.getByText("DEMO-6PK2260", { exact: true })).toBeVisible();
+  const photo = page.getByRole("img", { name: "Illustrative image of accessory drive belt" });
+  await expect.poll(() => photo.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
   expect((await page.request.get("/parts/unknown")).status()).toBe(404);
 });
 
@@ -31,6 +33,10 @@ test("sorts prices and applies the condition filter", async ({ page }) => {
   await page.getByLabel("Sort by").selectOption("price-low");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.locator(".product-card").first()).toContainText("Engine Oil Filter");
+  await page.getByLabel("Price range").selectOption("500-plus");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByRole("heading", { name: "Engine Oil Filter" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "12V Starter Battery" })).toBeVisible();
   await page.getByLabel("Condition").selectOption("Used");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("No parts match these filters.")).toBeVisible();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { catalogFilters, demoProducts, filterProducts, formatPrice } from "../../src/features/catalog/catalog";
+import { catalogFilters, filterProducts, formatPrice } from "../../src/features/catalog/catalog";
+import { demoProducts } from "../../src/features/catalog/demo";
 import { canViewStaff } from "../../src/features/auth/permissions";
 
 describe("catalogue", () => {

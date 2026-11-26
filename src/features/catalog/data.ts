@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { catalogClient } from "@/lib/supabase/server";
-import { demoProducts, productSchema } from "./catalog";
+import { productSchema } from "./catalog";
+import { demoProducts } from "./demo";
 
 const publicFields = "sku,name,brand,category,condition,price_pesewas,part_number";
 

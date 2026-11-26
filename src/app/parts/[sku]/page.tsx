@@ -1,9 +1,11 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/features/catalog/catalog";
 import { readProduct } from "@/features/catalog/data";
+import { demoPhoto } from "@/features/catalog/demo";
 import { changeCart } from "@/features/cart/actions";
 
 export const dynamic = "force-dynamic";
@@ -13,11 +15,17 @@ export default async function PartDetails({ params }: PageProps<"/parts/[sku]">)
   const result = await readProduct(sku);
   if (!result) notFound();
   const { product, demo } = result;
+  const photo = demo ? demoPhoto(product.sku) : null;
   return (
     <section className="shell account-section">
       <Link className="back-to-catalogue" href={`/?category=${encodeURIComponent(product.category)}#catalogue`}>
         <ArrowLeft size={16} aria-hidden /> Back to {product.category.toLowerCase()}
       </Link>
+      <div className="part-layout">
+        {photo && <figure className="part-figure">
+          <Image src={photo} width={480} height={480} alt={`Illustrative image of ${product.name.toLowerCase()}`} unoptimized />
+          <figcaption>Illustrative demo photo</figcaption>
+        </figure>}
       <div className="account-card part-details">
         <p className="product-category">{product.category}</p>
         <h1>{product.name}</h1>
@@ -28,12 +36,13 @@ export default async function PartDetails({ params }: PageProps<"/parts/[sku]">)
           {product.part_number && <div><dt>Part number</dt><dd>{product.part_number}</dd></div>}
           <div><dt>Condition</dt><dd>{product.condition}</dd></div>
         </dl>
-        {demo && <p className="notice">Sample product and price for this local preview.</p>}
+        {demo && <p className="notice">Sample product and price. Vehicle fitment is unverified.</p>}
         <form action={changeCart}>
           <input type="hidden" name="sku" value={product.sku} />
           <Button type="submit" name="intent" value="add">Add to cart</Button>
         </form>
         <Link href="/#catalogue" className={buttonVariants({ variant: "outline" })}>Browse all parts</Link>
+      </div>
       </div>
     </section>
   );

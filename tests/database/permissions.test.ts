@@ -44,11 +44,11 @@ async function asRole(role: "anon" | "authenticated", id: string, query: string)
 describe("foundation migration", () => {
   it("publishes only active products for guests, customers and riders", async () => {
     const sql = "select sku from public.products";
-    expect(await asRole("anon", "", sql)).toHaveLength(5);
-    expect(await asRole("authenticated", customer, sql)).toHaveLength(5);
-    expect(await asRole("authenticated", rider, sql)).toHaveLength(5);
-    expect(await asRole("authenticated", owner, sql)).toHaveLength(6);
-    expect(await asRole("authenticated", staff, sql)).toHaveLength(6);
+    expect(await asRole("anon", "", sql)).toHaveLength(18);
+    expect(await asRole("authenticated", customer, sql)).toHaveLength(18);
+    expect(await asRole("authenticated", rider, sql)).toHaveLength(18);
+    expect(await asRole("authenticated", owner, sql)).toHaveLength(19);
+    expect(await asRole("authenticated", staff, sql)).toHaveLength(19);
   });
 
   it("limits stock reads to the owner and staff", async () => {
@@ -56,8 +56,8 @@ describe("foundation migration", () => {
     await expect(asRole("anon", "", sql)).rejects.toThrow(/permission denied/);
     expect(await asRole("authenticated", customer, sql)).toHaveLength(0);
     expect(await asRole("authenticated", rider, sql)).toHaveLength(0);
-    expect(await asRole("authenticated", owner, sql)).toHaveLength(6);
-    expect(await asRole("authenticated", staff, sql)).toHaveLength(6);
+    expect(await asRole("authenticated", owner, sql)).toHaveLength(19);
+    expect(await asRole("authenticated", staff, sql)).toHaveLength(19);
   });
 
   it("exposes only a user's own membership and keeps stock and roles read-only", async () => {

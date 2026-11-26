@@ -2,10 +2,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Disc3, Filter, Search, Settings, Wrench, Zap } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { catalogFilters, categories, conditions, filterProducts, formatPrice } from "@/features/catalog/catalog";
+import { catalogFilters, categories, conditions, filterProducts, formatPrice, priceBands } from "@/features/catalog/catalog";
 import { readCatalog } from "@/features/catalog/data";
+import { demoPhoto } from "@/features/catalog/demo";
 
-const icons = { Brakes: Disc3, Filters: Filter, Electrical: Zap, Suspension: Wrench, Engine: Settings };
+const icons: Partial<Record<(typeof categories)[number], typeof Disc3>> = { Brakes: Disc3, Filters: Filter, Electrical: Zap, Suspension: Wrench, Engine: Settings };
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="catalogue-heading">
           <div>
             <h2 id="catalogue-title">Parts catalogue</h2>
-            <p>{demo ? "Sample products and prices for this local preview." : "Local development catalogue. Search by part name, part number, brand or SKU."}</p>
+            <p>{demo ? "Demo products, illustrative photos and sample prices." : "Local development catalogue. Search by part name, part number, brand or SKU."}</p>
           </div>
           <form action="/#catalogue" method="get" className="catalogue-form">
             <div className="search-form">
@@ -43,6 +44,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <div className="catalogue-filters">
               <label>Brand<select name="brand" defaultValue={filters.brand ?? ""}><option value="">All brands</option>{brands.map((brand) => <option key={brand}>{brand}</option>)}</select></label>
               <label>Condition<select name="condition" defaultValue={filters.condition ?? ""}><option value="">Any condition</option>{conditions.map((condition) => <option key={condition}>{condition}</option>)}</select></label>
+              <label>Price range<select name="price" defaultValue={filters.price ?? ""}><option value="">Any price</option>{Object.entries(priceBands).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Sort by<select name="sort" defaultValue={filters.sort ?? ""}><option value="">Default order</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
             </div>
           </form>
@@ -51,7 +53,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           {[undefined, ...categories].map((item) => {
             const params = new URLSearchParams();
             if (filters.query) params.set("q", filters.query);
-            for (const key of ["brand", "condition", "sort"] as const) {
+            for (const key of ["brand", "condition", "price", "sort"] as const) {
               const value = filters[key];
               if (value) params.set(key, value);
             }
@@ -67,10 +69,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         {results.length ? (
           <ul className="product-grid">
             {results.map((product) => {
-              const Icon = icons[product.category];
+              const Icon = icons[product.category] ?? Wrench;
+              const photo = demo ? demoPhoto(product.sku) : null;
               return (
                 <li key={product.sku} className="product-card">
-                  <div className="part-icon"><Icon size={26} aria-hidden /></div>
+                  <Link href={`/parts/${encodeURIComponent(product.sku)}`} aria-label={`View ${product.name}`} className="product-photo">
+                    {photo ? <Image src={photo} alt="" fill unoptimized sizes="(max-width: 600px) 50vw, 240px" /> : <Icon size={32} aria-hidden />}
+                  </Link>
                   <p className="product-category">{product.category} · {product.condition}</p>
                   <h3><Link href={`/parts/${encodeURIComponent(product.sku)}`}>{product.name}</Link></h3>
                   <p className="sku">{product.brand} · {product.sku}</p>

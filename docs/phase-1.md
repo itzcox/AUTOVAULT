@@ -33,7 +33,7 @@ The master brief defines nine phases. The month-by-month schedule above groups t
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Project foundation and brand integration | Local storefront and database checks pass. Full Supabase authentication verification is pending because the local container engine is unavailable. |
-| 2 | Storefront | Product pages, part-number search, category, brand and condition filters and price sorting are available locally. Product imagery, availability and remaining storefront content are pending. |
+| 2 | Storefront | Product pages, part-number search, category, brand and condition filters and price sorting are available locally. Eighteen fictional products span seventeen catalogue categories, with illustrative photos in preview mode. Live product photos, availability, fitment and the remaining storefront content are pending. |
 | 3 | Inventory and administration | Stock balances are scoped to shop locations and the protected inventory shows the balance, location and shelf. A dedicated owner-only product editor supports creation, editing and publication. Stock movements, bulk import and multi-role staff permissions are pending. |
 | 4 | Commerce | A guest cart is available locally with prices read from the catalogue. Account-synced carts, stock reservation, checkout, orders, Paystack, COD and invoices are pending. |
 | 5 | Physical shop operations | POS, offline allocations and reconciliation, and the 80 mm receipt printer integration are pending. |

@@ -106,3 +106,15 @@ th, td { padding: .75rem; border-bottom: 1px solid #dedede; }
 .cart-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
 .cart-actions label { display: grid; gap: .25rem; }
 .cart-actions input { width: 5rem; }
+
+.product-photo { position: relative; display: grid; place-items: center; aspect-ratio: 1.2; overflow: hidden; border-radius: .35rem; margin-bottom: .9rem; background: var(--surface-muted); color: #7b3c13; }
+.product-photo img { object-fit: contain; }
+.part-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
+.part-layout > :only-child { grid-column: 1 / -1; }
+.part-figure { margin: 0; border: 1px solid #dedede; border-radius: .5rem; background: var(--surface-muted); overflow: hidden; }
+.part-figure img { display: block; width: 100%; height: auto; }
+.part-figure figcaption { padding: .65rem .9rem; font-size: .8rem; color: #555; }
+@media (max-width: 700px) {
+  .part-layout { grid-template-columns: minmax(0, 1fr); }
+  .part-figure img { max-height: 340px; object-fit: contain; }
+}
