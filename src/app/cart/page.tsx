@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+import { reservePickup } from "@/features/cart/pickup";
+import { supabaseConfig } from "@/lib/supabase/config";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -41,7 +44,13 @@ export default async function Cart({ searchParams }: PageProps<"/cart">) {
             ))}
           </ul>
           <p><strong>Subtotal for listed parts</strong> {formatPrice(total)}</p>
-          <p>Stock is confirmed at checkout. Checkout is currently unavailable.</p>
+          {supabaseConfig() && items.every(({ product }) => product) ? <form action={reservePickup}>
+            <p>Reserve these parts at the main shop. Payment is due at pickup.</p>
+            <input type="hidden" name="request" value={randomUUID()} />
+            <input type="hidden" name="quote" value={JSON.stringify(items.map(({ sku,quantity,product }) => ({sku,quantity,unit_pesewas: product?.price_pesewas})))} />
+            <Button type="submit">Reserve for shop pickup</Button>
+          </form> : <p>Pickup reservations require the local shop database and listed stock.</p>}
+          {status === "reserve-error" && <p role="alert">The reservation could not be placed. Review current prices and stock before retrying.</p>}
         </>
       ) : <p>Your cart is empty.</p>}
       <Link className={buttonVariants({ variant: "outline" })} href="/#catalogue">Continue browsing</Link>

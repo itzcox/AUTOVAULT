@@ -35,7 +35,7 @@ The master brief defines nine phases. The month-by-month schedule above groups t
 | 1 | Project foundation and brand integration | Local storefront and database checks pass. Full Supabase authentication verification is pending because the local container engine is unavailable. |
 | 2 | Storefront | Product pages, part-number search, category, brand and condition filters and price sorting are available locally. Eighteen fictional products span seventeen catalogue categories, with illustrative photos in preview mode. Live product photos, availability, fitment and the remaining storefront content are pending. |
 | 3 | Inventory and administration | Stock balances are scoped to shop locations and the protected inventory shows the balance, location and shelf. A dedicated owner-only product editor supports creation, editing and publication. Stock movements, bulk import and multi-role staff permissions are pending. |
-| 4 | Commerce | A guest cart is available locally with prices read from the catalogue. Account-synced carts, stock reservation, checkout, orders, Paystack, COD and invoices are pending. |
+| 4 | Commerce | A guest cart is available locally with prices read from the catalogue. Signed-in pickup reservations, cancellation, staff collection and printable pickup documents are implemented. Account-synced carts, guest checkout, Paystack, delivery COD and tax invoices are pending. |
 | 5 | Physical shop operations | POS, offline allocations and reconciliation, and the 80 mm receipt printer integration are pending. |
 | 6 | Delivery | Scheduled slots, routing, rider access and cash reconciliation are pending. |
 | 7 | Customer benefits | Mechanic pricing, loyalty, part requests, warranties and returns are pending. |
@@ -45,3 +45,5 @@ The master brief defines nine phases. The month-by-month schedule above groups t
 ## Brand assets
 
 The files in `public/brand` are cropped from the approved brand board. The storefront uses the horizontal logo and the dark monochrome footer artwork. The 16px and 32px favicons use the AV mark. The stacked, emblem, mobile and light monochrome variants are available for future screens and documents. Use the light monochrome version for the receipt and invoice layout and verify legibility on the selected printer. Headings use Space Grotesk, body text uses Inter, and the fonts are bundled locally.
+
+Signed-in local Supabase users can reserve main-shop stock, view orders and cancel before collection. Staff can confirm handover after receiving payment. Full-stack account testing, guest checkout, timed holds, financial records and delivery are pending.

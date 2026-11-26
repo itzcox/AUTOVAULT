@@ -72,3 +72,10 @@ test("keeps a guest cart across reloads and recalculates quantity changes", asyn
   await page.getByRole("button", { name: "Remove" }).click();
   await expect(page.getByText("Your cart is empty.")).toBeVisible();
 });
+
+test("requires an account for order history and a printable pickup document", async ({ page }) => {
+  for (const path of ["/orders", "/orders/00000000-0000-4000-8000-000000000015", "/staff/pickups"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/account$/);
+  }
+});

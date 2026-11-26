@@ -29,6 +29,7 @@ export default async function Staff() {
   return (
     <section className="shell staff-section">
       <h1>Shop inventory</h1>
+      <Link href="/staff/pickups" className={buttonVariants({ variant: "outline" })}>Pickup orders</Link>
       {session.role === "owner" && <Link href="/staff/products" className={buttonVariants()}>Manage products</Link>}
       <p>Signed in as {session.role}. Stock balances are managed in the local database during Phase 1.</p>
       {data.length ? (

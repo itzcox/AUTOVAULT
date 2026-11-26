@@ -31,6 +31,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
             <>
               <p>Signed in as <strong>{session.user.email}</strong>.</p>
               {canViewStaff(session.role) && <Link href="/staff" className={buttonVariants()}>Open staff area</Link>}
+              <Link href="/orders" className={buttonVariants({ variant: "outline" })}>Your pickup orders</Link>
               <form action={signOut}><Button variant="outline" type="submit">Sign out</Button></form>
             </>
           ) : (

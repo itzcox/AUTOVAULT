@@ -91,3 +91,34 @@ describe("foundation migration", () => {
     await expect(db.exec("update public.inventory set reserved = on_hand + 1")).rejects.toThrow(/check constraint/);
   });
 });
+
+it("reserves stock at server prices, handles retries and releases it once on cancellation", async () => {
+  const select = "select reserved from public.inventory join public.products on id=product_id where sku='AV-ENG-005'";
+  const key = "00000000-0000-4000-8000-000000000099";
+  const reserve = (quantity: number, price: number) => `select public.reserve_pickup('${key}', '[{"sku":"AV-ENG-005","quantity":${quantity},"unit_pesewas":${price}}]') as id`;
+  await expect(asRole("authenticated", customer, reserve(1, 1))).rejects.toThrow(/Price changed/);
+  await expect(asRole("authenticated", customer, reserve(25, 12000))).rejects.toThrow(/Insufficient stock/);
+  const created = await asRole("authenticated", customer, reserve(2, 12000));
+  expect(await asRole("authenticated", customer, reserve(2, 12000))).toEqual(created);
+  expect(await db.query(select).then(r => r.rows)).toEqual([{ reserved: 4 }]);
+  expect(await asRole("authenticated", rider, "select id from public.pickup_orders")).toEqual([]);
+  const id = (created[0] as { id: string }).id;
+  const cancel = `select public.cancel_pickup('${id}')`;
+  await expect(asRole("authenticated", rider, cancel)).rejects.toThrow();
+  await asRole("authenticated", customer, cancel);
+  await asRole("authenticated", customer, cancel);
+  expect(await db.query(select).then(r => r.rows)).toEqual([{ reserved: 2 }]);
+});
+
+it("deducts collected parts once and restricts handover to staff", async () => {
+  const result = await asRole("authenticated",customer,
+    `select public.reserve_pickup('00000000-0000-4000-8000-000000000101','[{"sku":"AV-ENG-005","quantity":1,"unit_pesewas":12000}]') as id`);
+  const id = (result[0] as {id: string}).id;
+  const collect = `select public.collect_pickup('${id}')`;
+  await expect(asRole("authenticated",customer,collect)).rejects.toThrow(/Staff access required/);
+  await asRole("authenticated",staff,collect);
+  await asRole("authenticated",staff,collect);
+  await expect(asRole("authenticated",customer,`select public.cancel_pickup('${id}')`)).rejects.toThrow(/Already collected/);
+  expect((await db.query("select on_hand,reserved from public.inventory join public.products on id=product_id where sku='AV-ENG-005'")).rows)
+    .toEqual([{on_hand:11,reserved:2}]);
+});
