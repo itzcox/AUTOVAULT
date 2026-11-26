@@ -42,6 +42,10 @@ The master brief defines nine phases. The month-by-month schedule above groups t
 | 8 | Production preparation | PWA, operational acceptance, security and recovery checks, and a controlled pilot are pending. |
 | 9 | Future expansion | Native apps, suppliers, multiple shops and nationwide distribution are planned after launch. |
 
+## Delivery decisions
+
+The owner confirmed that delivery charges should depend on distance. Use road kilometres for pricing. The shop address, delivery rates, operating hours and receipt printer model are undecided. Keep automatic delivery quotes disabled until the address and pricing rules are confirmed.
+
 ## Brand assets
 
 The files in `public/brand` are cropped from the approved brand board. The storefront uses the horizontal logo and the dark monochrome footer artwork. The 16px and 32px favicons use the AV mark. The stacked, emblem, mobile and light monochrome variants are available for future screens and documents. Use the light monochrome version for the receipt and invoice layout and verify legibility on the selected printer. Headings use Space Grotesk, body text uses Inter, and the fonts are bundled locally.

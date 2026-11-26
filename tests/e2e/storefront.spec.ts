@@ -64,6 +64,8 @@ test("keeps a guest cart across reloads and recalculates quantity changes", asyn
   await page.getByRole("button", { name: "Add to cart" }).click();
   await expect(page).toHaveURL(/\/cart$/);
   await expect(page.getByRole("heading", { name: "Accessory Drive Belt" })).toBeVisible();
+  await page.getByText("How much will delivery cost?").click();
+  await expect(page.getByText(/Your subtotal covers parts only/)).toBeVisible();
   await page.reload();
   await expect(page.getByRole("spinbutton", { name: "Quantity" })).toHaveValue("1");
   await page.getByRole("spinbutton", { name: "Quantity" }).fill("2");

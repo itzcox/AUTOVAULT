@@ -44,6 +44,11 @@ export default async function Cart({ searchParams }: PageProps<"/cart">) {
             ))}
           </ul>
           <p><strong>Subtotal for listed parts</strong> {formatPrice(total)}</p>
+          <details>
+            <summary>How much will delivery cost?</summary>
+            <p>Delivery fees will depend on road distance from the shop. The shop address and rate per kilometre are still being confirmed. Your subtotal covers parts only.</p>
+            <p>Delivery booking is coming later. Engines, gearboxes and large body panels may need separate transport.</p>
+          </details>
           {supabaseConfig() && items.every(({ product }) => product) ? <form action={reservePickup}>
             <p>Reserve these parts at the main shop. Payment is due at pickup.</p>
             <input type="hidden" name="request" value={randomUUID()} />
