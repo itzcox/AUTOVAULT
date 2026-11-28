@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { accountSession } from "@/features/auth/session";
 import { categories, conditions, productSchema, type Product } from "@/features/catalog/catalog";
+import { uploadPhoto } from "@/features/catalog/photo";
 import { saveProduct } from "@/features/catalog/manage";
 import { sessionClient } from "@/lib/supabase/server";
 import { z } from "zod";
@@ -43,8 +44,9 @@ export default async function StaffProducts({ searchParams }: PageProps<"/staff/
   return (
     <section className="shell staff-section">
       <Link href="/staff" className="back-to-catalogue">Back to inventory</Link>
-      <h1>Manage products</h1>
+      <h1>Manage products</h1><Link className="underline" href="/staff/fitment">Manage vehicle compatibility</Link>
       {status === "saved" && <p className="notice" role="status">Product saved.</p>}
+      {status === "photo-error" && <p role="alert">Photo could not be saved. Choose a JPEG, PNG or WebP up to 750 KB.</p>}
       {status === "invalid" && <p className="notice" role="alert">Check the fields and try again.</p>}
       {status === "failed" && <p className="notice" role="alert">The product could not be saved. Check the SKU and try again.</p>}
       <details className="account-card product-editor"><summary>Add a product</summary><ProductEditor /></details>
@@ -52,6 +54,7 @@ export default async function StaffProducts({ searchParams }: PageProps<"/staff/
         <details key={product.sku} className="account-card product-editor">
           <summary>{product.name} · {product.active ? "Published" : "Draft"}</summary>
           <ProductEditor product={product} />
+          <form action={uploadPhoto} className="account-form"><input type="hidden" name="sku" value={product.sku}/><label>Product photo (JPEG, PNG or WebP, up to 750 KB)<input type="file" name="photo" required accept="image/jpeg,image/png,image/webp"/></label><Button variant="outline">Save product photo</Button></form>
         </details>
       ))}
     </section>

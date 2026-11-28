@@ -28,10 +28,11 @@ export default async function Staff() {
 
   return (
     <section className="shell staff-section">
-      <h1>Shop inventory</h1>
+      <h1>Shop inventory</h1><Link className={buttonVariants({variant:"outline"})} href="/staff/delivery">Delivery desk</Link><Link href="/staff/pos" className={buttonVariants()}>Open cash register</Link>
+      <Link href="/staff/requests" className={buttonVariants({ variant: "outline" })}>Part requests</Link>
       <Link href="/staff/pickups" className={buttonVariants({ variant: "outline" })}>Pickup orders</Link>
       {session.role === "owner" && <Link href="/staff/products" className={buttonVariants()}>Manage products</Link>}
-      <p>Signed in as {session.role}. Stock balances are managed in the local database during Phase 1.</p>
+      {session.role === "owner" && <Link href="/staff/stock" className={buttonVariants({variant:"outline"})}>Receive or adjust stock</Link>}{session.role === "owner" && <Link href="/staff/sales" className={buttonVariants({variant:"outline"})}>Daily sales report</Link>}<p>Signed in as {session.role}. Stock balances are managed in the local database during Phase 1.</p>
       {data.length ? (
         <div className="table-scroll">
           <table>

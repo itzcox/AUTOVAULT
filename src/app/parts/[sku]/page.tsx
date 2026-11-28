@@ -15,7 +15,7 @@ export default async function PartDetails({ params }: PageProps<"/parts/[sku]">)
   const result = await readProduct(sku);
   if (!result) notFound();
   const { product, demo } = result;
-  const photo = demo ? demoPhoto(product.sku) : null;
+  const photo = demo ? demoPhoto(product.sku) : product.has_photo ? `/parts/${encodeURIComponent(product.sku)}/photo` : null;
   return (
     <section className="shell account-section">
       <Link className="back-to-catalogue" href={`/?category=${encodeURIComponent(product.category)}#catalogue`}>
@@ -23,8 +23,8 @@ export default async function PartDetails({ params }: PageProps<"/parts/[sku]">)
       </Link>
       <div className="part-layout">
         {photo && <figure className="part-figure">
-          <Image src={photo} width={480} height={480} alt={`Illustrative image of ${product.name.toLowerCase()}`} unoptimized />
-          <figcaption>Illustrative demo photo</figcaption>
+          <Image src={photo} width={480} height={480} alt={demo ? `Illustrative image of ${product.name.toLowerCase()}` : product.name} unoptimized />
+          {demo && <figcaption>Illustrative demo photo</figcaption>}
         </figure>}
       <div className="account-card part-details">
         <p className="product-category">{product.category}</p>
@@ -37,10 +37,12 @@ export default async function PartDetails({ params }: PageProps<"/parts/[sku]">)
           <div><dt>Condition</dt><dd>{product.condition}</dd></div>
         </dl>
         {demo && <p className="notice">Sample product and price. Vehicle fitment is unverified.</p>}
-        <form action={changeCart}>
+        <p>{product.available === false ? "Currently out of stock" : product.available === true ? "Available at the main shop" : ""}</p>
+        {product.available !== false && <form action={changeCart}>
           <input type="hidden" name="sku" value={product.sku} />
           <Button type="submit" name="intent" value="add">Add to cart</Button>
-        </form>
+        </form>}
+        <Link href={`/requests?part=${encodeURIComponent(product.name)}`}>Ask about fit or availability</Link>
         <Link href="/#catalogue" className={buttonVariants({ variant: "outline" })}>Browse all parts</Link>
       </div>
       </div>

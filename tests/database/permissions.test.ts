@@ -44,11 +44,11 @@ async function asRole(role: "anon" | "authenticated", id: string, query: string)
 describe("foundation migration", () => {
   it("publishes only active products for guests, customers and riders", async () => {
     const sql = "select sku from public.products";
-    expect(await asRole("anon", "", sql)).toHaveLength(18);
-    expect(await asRole("authenticated", customer, sql)).toHaveLength(18);
-    expect(await asRole("authenticated", rider, sql)).toHaveLength(18);
-    expect(await asRole("authenticated", owner, sql)).toHaveLength(19);
-    expect(await asRole("authenticated", staff, sql)).toHaveLength(19);
+    expect(await asRole("anon", "", sql)).toHaveLength(30);
+    expect(await asRole("authenticated", customer, sql)).toHaveLength(30);
+    expect(await asRole("authenticated", rider, sql)).toHaveLength(30);
+    expect(await asRole("authenticated", owner, sql)).toHaveLength(31);
+    expect(await asRole("authenticated", staff, sql)).toHaveLength(31);
   });
 
   it("limits stock reads to the owner and staff", async () => {
@@ -56,8 +56,8 @@ describe("foundation migration", () => {
     await expect(asRole("anon", "", sql)).rejects.toThrow(/permission denied/);
     expect(await asRole("authenticated", customer, sql)).toHaveLength(0);
     expect(await asRole("authenticated", rider, sql)).toHaveLength(0);
-    expect(await asRole("authenticated", owner, sql)).toHaveLength(19);
-    expect(await asRole("authenticated", staff, sql)).toHaveLength(19);
+    expect(await asRole("authenticated", owner, sql)).toHaveLength(31);
+    expect(await asRole("authenticated", staff, sql)).toHaveLength(31);
   });
 
   it("exposes only a user's own membership and keeps stock and roles read-only", async () => {
@@ -121,4 +121,88 @@ it("deducts collected parts once and restricts handover to staff", async () => {
   await expect(asRole("authenticated",customer,`select public.cancel_pickup('${id}')`)).rejects.toThrow(/Already collected/);
   expect((await db.query("select on_hand,reserved from public.inventory join public.products on id=product_id where sku='AV-ENG-005'")).rows)
     .toEqual([{on_hand:11,reserved:2}]);
+});
+describe("part request access", () => {
+  it("keeps contact information private and reserves review for staff", async () => {
+    const id = "a0000000-0000-4000-8000-000000000001";
+    const insert = `insert into public.part_requests(id,customer_name,phone,make,model,model_year,part) values ('${id}','Test','0201234567','Example','Custom',2024,'Wheel bearing')`;
+    await expect(asRole("anon","",insert)).rejects.toThrow();
+    await asRole("authenticated",customer,insert);
+    const select = `select status from public.part_requests where id='${id}'`;
+    expect(await asRole("authenticated",rider,select)).toEqual([]);
+    const update = `update public.part_requests set status='Under review' where id='${id}' returning status`;
+    expect(await asRole("authenticated",customer,update)).toEqual([]);
+    expect(await asRole("authenticated",staff,update)).toEqual([{status:"Under review"}]);
+    expect(await asRole("authenticated",customer,select)).toEqual([{status:"Under review"}]);
+  });
+});
+describe("verified vehicle coverage",()=>{
+  it("only publishes owner-entered matches for active parts",async()=>{
+    const insert="insert into public.vehicle_fitments(sku,make,model,year_from,year_to,variant,source_reference) values ('AV-BRK-001','Demo','Example',2000,2002,'Test trim','Test catalogue')";
+    await expect(asRole("authenticated",staff,insert)).rejects.toThrow();
+    await asRole("authenticated",owner,insert);
+    expect(await asRole("anon","","select sku from public.vehicle_fitments")).toEqual([{sku:"AV-BRK-001"}]);
+  });
+});
+describe("shop counter",()=>{
+  it("protects held stock, rolls back an underpayment and only records a retried sale once",async()=>{
+    const id="c0000000-0000-4000-8000-000000000001";
+    const sale=(cash:number,qty:number)=>`select public.counter_sale('${id}','[{"sku":"AV-FLT-022","quantity":${qty},"unit_pesewas":9500}]',${cash})`;
+    const balance="select on_hand,reserved from public.inventory join public.products on id=product_id where sku='AV-FLT-022'";
+    await expect(asRole("authenticated",customer,sale(20000,2))).rejects.toThrow();
+    await expect(asRole("authenticated",staff,sale(200000,11))).rejects.toThrow();
+    await expect(asRole("authenticated",staff,sale(500,2))).rejects.toThrow();
+    expect(await asRole("authenticated",staff,balance)).toEqual([{on_hand:12,reserved:2}]);
+    await asRole("authenticated",staff,sale(20000,2));
+    await asRole("authenticated",staff,sale(20000,2));
+    expect(await asRole("authenticated",staff,balance)).toEqual([{on_hand:10,reserved:2}]);
+    expect(await asRole("authenticated",owner,"select id from public.counter_sales")).toEqual([{id}]);
+    expect(await asRole("authenticated",rider,"select id from public.counter_sales")).toEqual([]);
+  });
+});
+describe("inventory adjustments",()=>{
+  it("records owner receipts once and protects reserved stock",async()=>{
+    const id="d0000000-0000-4000-8000-000000000001";
+    const add=`select public.adjust_stock('${id}','AV-SUS-029',4,'Supplier delivery')`;
+    await expect(asRole("authenticated",staff,add)).rejects.toThrow();
+    await asRole("authenticated",owner,add);
+    await asRole("authenticated",owner,add);
+    await expect(asRole("authenticated",owner,"select public.adjust_stock('d0000000-0000-4000-8000-000000000002','AV-SUS-029',-16,'Correction')")).rejects.toThrow();
+    expect(await asRole("authenticated",owner,"select on_hand_after from public.stock_adjustments")).toEqual([{on_hand_after:16}]);
+  });
+});
+describe("daily sales",()=>{
+  it("counts completed local sales and keeps owner reports private",async()=>{
+    const report="select channel,sales::integer as sales,total_pesewas::integer as total from public.daily_shop_sales((now() at time zone 'Africa/Accra')::date)";
+    expect(await asRole("authenticated",staff,report)).toEqual([]);
+    expect(await asRole("authenticated",owner,report)).toContainEqual({channel:"Counter cash",sales:1,total:19000});
+  });
+});
+describe("distance delivery pricing",()=>{
+  it("requires owner rates and measured road distance before quoting",async()=>{
+    const submitted=await asRole("authenticated",customer,"insert into public.delivery_quotes(destination,cargo) values ('Test location','Two filters') returning id") as {id:string}[];
+    const quote=(metres:number)=>`select public.review_delivery('${submitted[0].id}',${metres},'Quoted','Measured route')`;
+    await expect(asRole("authenticated",staff,quote(2500))).rejects.toThrow();
+    await asRole("authenticated",owner,"insert into public.delivery_rates values ('MAIN','Test origin',500,100,1000,10000)");
+    await expect(asRole("authenticated",staff,quote(11000))).rejects.toThrow();
+    await asRole("authenticated",staff,quote(2500));
+    expect(await asRole("authenticated",customer,"select fee_pesewas from public.delivery_quotes")).toEqual([{fee_pesewas:1000}]);
+    expect(await asRole("authenticated",rider,"select destination from public.delivery_quotes")).toEqual([]);
+  });
+});
+describe("public availability",()=>{
+  it("shows whether an active product can be ordered while withholding draft SKUs",async()=>{
+    const sql="select sku,available from public.storefront_catalogue where sku in ('AV-BRK-006','AV-WPR-030')";
+    expect(await asRole("anon","",sql)).toEqual([{sku:"AV-WPR-030",available:true}]);
+    await asRole("authenticated",owner,"select public.adjust_stock('d0000000-0000-4000-8000-000000000003','AV-WPR-030',-10,'Demo count correction')");
+    expect(await asRole("anon","",sql)).toEqual([{sku:"AV-WPR-030",available:false}]);
+  });
+});
+describe("supplier photo access",()=>{
+  it("withholds draft photos and prevents customer edits",async()=>{
+    const sql="insert into public.product_photos values ('AV-BRK-006','/9j/abcd'),('AV-BRK-001','/9j/abcd')";
+    await expect(asRole("authenticated",customer,sql)).rejects.toThrow();
+    await asRole("authenticated",owner,sql);
+    expect(await asRole("anon","","select sku from public.product_photos")).toEqual([{sku:"AV-BRK-001"}]);
+  });
 });

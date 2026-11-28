@@ -5,7 +5,7 @@ import { canViewStaff } from "../../src/features/auth/permissions";
 
 describe("catalogue", () => {
   it("combines SKU or name search with the category filter", () => {
-    expect(filterProducts(demoProducts, catalogFilters(" av-brk ", "Brakes")).map(({ sku }) => sku)).toEqual(["AV-BRK-001"]);
+    expect(filterProducts(demoProducts, catalogFilters(" av-brk ", "Brakes")).map(({ sku }) => sku)).toEqual(["AV-BRK-001", "AV-BRK-020", "AV-BRK-027"]);
     expect(filterProducts(demoProducts, catalogFilters("brake", "Filters"))).toEqual([]);
   });
 

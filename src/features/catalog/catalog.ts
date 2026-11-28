@@ -6,6 +6,8 @@ export const priceBands = { "under-200": "Under GH₵200", "200-to-500": "GH₵2
 export const conditions = ["New", "Used"] as const;
 export const productSchema = z.object({
   sku: z.string(),
+  available: z.boolean().optional(),
+  has_photo: z.boolean().optional(),
   name: z.string(),
   brand: z.string(),
   category: categorySchema,

@@ -22,7 +22,7 @@ export default async function Cart({ searchParams }: PageProps<"/cart">) {
     <section className="shell staff-section">
       <h1>Your cart</h1>
       {status === "invalid" && <p className="notice" role="alert">Check the quantity or remove an item before adding another.</p>}
-      {status === "unavailable" && <p className="notice" role="alert">That part is no longer listed.</p>}
+      {status === "unavailable" && <p className="notice" role="alert">That part is unavailable. Check its listing or request it from the shop.</p>}
       {items.length ? (
         <>
           <ul className="cart-list">
@@ -32,7 +32,8 @@ export default async function Cart({ searchParams }: PageProps<"/cart">) {
                 <p className="sku">{sku}{product && ` · ${formatPrice(product.price_pesewas)} each` }</p>
                 <form action={changeCart} className="cart-actions">
                   <input type="hidden" name="sku" value={sku} />
-                  {product && (
+                  {product?.available === false && <Link href={`/requests?part=${encodeURIComponent(product.name)}`}>Out of stock · Request part</Link>}
+                  {product && product.available !== false && (
                     <>
                       <label>Quantity <input name="quantity" type="number" required min={1} max={maxCartQuantity} defaultValue={quantity} /></label>
                       <Button name="intent" value="update" type="submit">Update</Button>
@@ -48,8 +49,8 @@ export default async function Cart({ searchParams }: PageProps<"/cart">) {
             <summary>How much will delivery cost?</summary>
             <p>Delivery fees will depend on road distance from the shop. The shop address and rate per kilometre are still being confirmed. Your subtotal covers parts only.</p>
             <p>Delivery booking is coming later. Engines, gearboxes and large body panels may need separate transport.</p>
-          </details>
-          {supabaseConfig() && items.every(({ product }) => product) ? <form action={reservePickup}>
+          <Link className="underline" href="/delivery">Delivery quotes</Link></details>
+          {supabaseConfig() && items.every(({ product }) => product && product.available !== false) ? <form action={reservePickup}>
             <p>Reserve these parts at the main shop. Payment is due at pickup.</p>
             <input type="hidden" name="request" value={randomUUID()} />
             <input type="hidden" name="quote" value={JSON.stringify(items.map(({ sku,quantity,product }) => ({sku,quantity,unit_pesewas: product?.price_pesewas})))} />

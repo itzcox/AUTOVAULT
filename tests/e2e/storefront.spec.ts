@@ -4,7 +4,7 @@ test("loads the sample catalogue and searches within a category", async ({ page 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find the right part for your car.");
   await expect(page.getByText("Demo products, illustrative photos and sample prices.")).toBeVisible();
-  await expect(page.getByText("18 parts", { exact: true })).toBeVisible();
+  await expect(page.getByText("30 parts", { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Filters", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Engine Oil Filter" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "12V Starter Battery" })).toHaveCount(0);
@@ -12,7 +12,7 @@ test("loads the sample catalogue and searches within a category", async ({ page 
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByText("No parts match these filters.")).toBeVisible();
   await page.getByRole("link", { name: "Clear search and filters" }).click();
-  await expect(page.getByText("18 parts", { exact: true })).toBeVisible();
+  await expect(page.getByText("30 parts", { exact: true })).toBeVisible();
 });
 
 test("finds a part by manufacturer number and opens its specifications", async ({ page }) => {
@@ -46,7 +46,7 @@ test("redirects unauthenticated staff visits to the account page", async ({ page
   await page.goto("/staff");
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
-  await expect(page.getByText("Account access is unavailable", { exact: false })).toBeVisible();
+  await expect(page.getByText("Sign-in is unavailable in this local preview", { exact: false })).toBeVisible();
 });
 
 test("fits the viewport and serves the approved branding", async ({ page }) => {

@@ -1,6 +1,6 @@
 # AUTOVAULT
 
-AUTOVAULT is an independent, single-vendor automotive spare parts shop for Greater Accra, Ghana. Phase 1 is a local development foundation. The sample catalogue supports search by part name, brand and SKU, category filters and Ghana cedi pricing. Sample products and prices are fictional.
+AUTOVAULT is an independent, single-vendor automotive spare parts shop for Greater Accra, Ghana. The local storefront includes thirty illustrated products, a vehicle compatibility search and a directory of 168 part names across eleven vehicle systems. Sample products and prices are fictional.
 
 ## Run the local preview
 
@@ -12,6 +12,8 @@ pnpm dev
 ```
 
 Open http://127.0.0.1:3000. With the environment file absent or blank, the catalogue displays sample products and account access displays a setup notice. The app binds to loopback by default and rejects external Supabase URLs.
+
+The public preview supports /directory, /vehicles, /requests and the cart. With the local database connected, customers can submit requests and delivery enquiries. Owners can add supplier products individually, publish a product photo and record which vehicles it fits. Shop staff can record cash counter sales and hand over pickup orders.
 
 ## Run the local database and accounts
 
@@ -51,7 +53,7 @@ Vitest covers catalogue and role logic. It also runs the migration and seed in e
 - `supabase/migrations` holds versioned schema and row-level permissions.
 - `supabase/seed.sql` adds fictional products and stock to a fresh local stack.
 
-The public catalogue sees active products. Only the owner and staff can see draft products and shared stock. Membership reads are limited to the signed-in user's own row. The owner can create, edit and publish products. Stock and role assignments still require trusted local administration.
+The public catalogue sees active products. Only the owner and staff can see draft products and shared stock. Membership reads are limited to the signed-in user's own row. The owner can create, edit and publish products. Owners can receive or adjust stock, export balances, review sales and maintain supplier-backed compatibility records. Role assignments use trusted local administration.
 
 See [Phase 1 roadmap](docs/phase-1.md) for scope, open decisions and the next milestones.
 

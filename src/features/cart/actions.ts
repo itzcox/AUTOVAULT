@@ -21,7 +21,10 @@ export async function changeCart(form: FormData) {
   if (!Number.isInteger(quantity) || quantity < (intent === "remove" ? 0 : 1) || quantity > maxCartQuantity) {
     redirect("/cart?status=invalid");
   }
-  if (quantity && !(await readProduct(sku.data))) redirect("/cart?status=unavailable");
+  if (quantity) {
+    const item = await readProduct(sku.data);
+    if (!item || item.product.available === false) redirect("/cart?status=unavailable");
+  }
   const updated = setCartLine(lines, sku.data, quantity);
   if (!updated) redirect("/cart?status=invalid");
   const encoded = JSON.stringify(updated);

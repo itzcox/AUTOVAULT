@@ -12,14 +12,14 @@ Target one Greater Accra shop, 100–500 products, 1–3 staff and one rider. Ke
 
 The inventory table has one balance per SKU and location, with existing stock assigned to the main shop. Before online checkout and POS share stock, add a stock-movement ledger and one transactional entry point for reservations, checkout, POS and releases. Offline POS will need an explicit allocation per device and retry-safe reconciliation before it can sell stock safely. The same business rules and permission checks can serve future Android and iPhone clients through a versioned API.
 
-The rider role is reserved for access to assigned deliveries. It currently has no access to internal stock. Add delivery ownership policies before exposing customer addresses or phone numbers to any rider workflow. Approved mechanic accounts, unavailable-part requests, refunds, warranty handling and reporting belong to later modules.
+The rider role is reserved for access to assigned deliveries. It currently has no access to internal stock. Add delivery ownership policies before exposing customer addresses or phone numbers to any rider workflow. Approved mechanic accounts, refunds and warranty handling remain open.
 
 ## Inputs and decisions still needed
 
 - Local Docker availability, the local Supabase API URL and publishable key generated at startup, and fictional owner, staff and rider accounts for end-to-end tests.
 - Confirm whether photographs must be required for part requests. The master brief calls them required in the business summary and optional in the request form specification.
 - Shop address, opening hours, delivery radius, fee calculation, slots and capacity, oversized-item handling and cash-on-delivery deposit rules.
-- Stock spreadsheet or paper stock sample, SKU and fitment conventions, product photos, warranty and returns terms.
+- Supplier stock is available offline. The owner deferred intake. Product photos and verified fitment can be entered individually. Warranty and returns terms are still undecided.
 - Printer model, connection method, paper width and the shop computer's operating system.
 - Paystack test credentials later, once checkout is ready. Live payment keys, public hosting, business registration and any spending require separate approval.
 
@@ -33,13 +33,13 @@ The master brief defines nine phases. The month-by-month schedule above groups t
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 1 | Project foundation and brand integration | Local storefront and database checks pass. Full Supabase authentication verification is pending because the local container engine is unavailable. |
-| 2 | Storefront | Product pages, part-number search, category, brand and condition filters and price sorting are available locally. Eighteen fictional products span seventeen catalogue categories, with illustrative photos in preview mode. Live product photos, availability, fitment and the remaining storefront content are pending. |
-| 3 | Inventory and administration | Stock balances are scoped to shop locations and the protected inventory shows the balance, location and shelf. A dedicated owner-only product editor supports creation, editing and publication. Stock movements, bulk import and multi-role staff permissions are pending. |
+| 2 | Storefront | Product pages, part-number search, category, brand and condition filters and price sorting are available locally. Thirty fictional products span seventeen catalogue categories, with illustrative photos in preview mode. The vehicle search uses owner-verified fitment records. The parts directory leads into requests for unlisted vehicles and parts. Real supplier stock, photos and compatibility data await shop intake. |
+| 3 | Inventory and administration | Stock balances are scoped to shop locations and the protected inventory shows the balance, location and shelf. A dedicated owner-only product editor supports creation, editing and publication. Owner receipts and corrections update available stock with an audit trail. Bulk import and additional staff roles are pending. |
 | 4 | Commerce | A guest cart is available locally with prices read from the catalogue. Signed-in pickup reservations, cancellation, staff collection and printable pickup documents are implemented. Account-synced carts, guest checkout, Paystack, delivery COD and tax invoices are pending. |
-| 5 | Physical shop operations | POS, offline allocations and reconciliation, and the 80 mm receipt printer integration are pending. |
-| 6 | Delivery | Scheduled slots, routing, rider access and cash reconciliation are pending. |
-| 7 | Customer benefits | Mechanic pricing, loyalty, part requests, warranties and returns are pending. |
-| 8 | Production preparation | PWA, operational acceptance, security and recovery checks, and a controlled pilot are pending. |
+| 5 | Physical shop operations | Staff can record online cash counter sales, deduct shared stock and print a browser receipt. Owners can review daily sales. Offline allocations, reconciliation, shifts, electronic POS and the 80 mm hardware integration remain pending. |
+| 6 | Delivery | Customers can request delivery quotes. Staff use a measured road distance and confirmed owner rates to quote the fee. Scheduled slots, rider assignments and cash reconciliation are pending. |
+| 7 | Customer benefits | Customers can request unlisted parts with vehicle information and an optional photo. Staff manage request status. Mechanic pricing, loyalty, warranties and returns are pending. |
+| 8 | Production preparation | The home-screen manifest, icons and offline parts directory are in place. Offline browsing queues no transactions. Operational acceptance, security and recovery checks, and a controlled pilot are pending. |
 | 9 | Future expansion | Native apps, suppliers, multiple shops and nationwide distribution are planned after launch. |
 
 ## Delivery decisions
@@ -50,4 +50,4 @@ The owner confirmed that delivery charges should depend on distance. Use road ki
 
 The files in `public/brand` are cropped from the approved brand board. The storefront uses the horizontal logo and the dark monochrome footer artwork. The 16px and 32px favicons use the AV mark. The stacked, emblem, mobile and light monochrome variants are available for future screens and documents. Use the light monochrome version for the receipt and invoice layout and verify legibility on the selected printer. Headings use Space Grotesk, body text uses Inter, and the fonts are bundled locally.
 
-Signed-in local Supabase users can reserve main-shop stock, view orders and cancel before collection. Staff can confirm handover after receiving payment. Full-stack account testing, guest checkout, timed holds, financial records and delivery are pending.
+Signed-in local Supabase users can reserve main-shop stock, view orders and cancel before collection. Staff can confirm handover after receiving payment. Full-stack account testing, guest checkout, timed holds, full financial reconciliation and delivery scheduling are pending.

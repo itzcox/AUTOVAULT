@@ -19,6 +19,18 @@ export const demoProducts: (Product & { photo: string })[] = [
   {"sku":"AV-WPR-016","name":"Front Wiper Blade Set","brand":"Demo","category":"Wipers & Washers","condition":"New","price_pesewas":13500,"photo":"wiper-blades"},
   {"sku":"AV-OIL-017","name":"Engine Oil Jug","brand":"Demo","category":"Oils & Fluids","condition":"New","price_pesewas":24500,"photo":"motor-oil"},
   {"sku":"AV-TLS-018","name":"Hydraulic Trolley Jack","brand":"Demo","category":"Tools & Accessories","condition":"New","price_pesewas":89000,"photo":"trolley-jack"},
+  {"sku":"AV-ENG-019","name":"Spark Plug","brand":"Demo","category":"Engine","condition":"New","price_pesewas":8500,"photo":"spark-plug"},
+  {"sku":"AV-BRK-020","name":"Vented Brake Disc","brand":"Demo","category":"Brakes","condition":"New","price_pesewas":39000,"photo":"brake-disc"},
+  {"sku":"AV-SUS-021","name":"Shock Absorber","brand":"Demo","category":"Suspension","condition":"New","price_pesewas":48000,"photo":"shock-absorber"},
+  {"sku":"AV-FLT-022","name":"Engine Air Filter","brand":"Demo","category":"Filters","condition":"New","price_pesewas":9500,"photo":"air-filter"},
+  {"sku":"AV-ENG-023","name":"Toothed Timing Belt","brand":"Demo","category":"Engine","condition":"New","price_pesewas":28000,"photo":"timing-belt"},
+  {"sku":"AV-WHL-024","name":"Wheel Hub Bearing Assembly","brand":"Demo","category":"Tyres & Wheels","condition":"New","price_pesewas":56500,"photo":"wheel-hub"},
+  {"sku":"AV-CLG-025","name":"Engine Coolant Thermostat","brand":"Demo","category":"Cooling","condition":"New","price_pesewas":17500,"photo":"thermostat"},
+  {"sku":"AV-ELC-026","name":"Ignition Coil Pack","brand":"Demo","category":"Electrical","condition":"New","price_pesewas":29500,"photo":"ignition-coil"},
+  {"sku":"AV-BRK-027","name":"ABS Wheel Speed Sensor","brand":"Demo","category":"Brakes","condition":"New","price_pesewas":21500,"photo":"abs-sensor"},
+  {"sku":"AV-ENG-028","name":"Piston and Connecting Rod","brand":"Demo","category":"Engine","condition":"New","price_pesewas":41000,"photo":"piston"},
+  {"sku":"AV-SUS-029","name":"Suspension Ball Joint","brand":"Demo","category":"Suspension","condition":"New","price_pesewas":18500,"photo":"ball-joint"},
+  {"sku":"AV-WPR-030","name":"Windscreen Washer Pump","brand":"Demo","category":"Wipers & Washers","condition":"New","price_pesewas":14000,"photo":"washer-pump"},
 ];
 
 export function demoPhoto(sku: string) {
