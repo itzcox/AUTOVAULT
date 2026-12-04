@@ -206,3 +206,16 @@ describe("supplier photo access",()=>{
     expect(await asRole("anon","","select sku from public.product_photos")).toEqual([{sku:"AV-BRK-001"}]);
   });
 });
+
+describe("reorder levels", () => {
+  it("lets the owner set and clear thresholds without granting stock write access", async () => {
+    const where = "where location_code='MAIN' and product_id=(select id from public.products where sku='AV-SUS-029')";
+    const update = (level:string) => "update public.inventory set reorder_level=" + level + " " + where + " returning reorder_level";
+    expect(await asRole("authenticated",staff,update("5"))).toEqual([]);
+    expect(await asRole("authenticated",owner,update("0"))).toEqual([{reorder_level:0}]);
+    expect(await asRole("authenticated",staff,"select reorder_level from public.inventory "+where)).toEqual([{reorder_level:0}]);
+    await expect(asRole("authenticated",owner,update("-1"))).rejects.toThrow();
+    await expect(asRole("authenticated",owner,"update public.inventory set on_hand=100 "+where)).rejects.toThrow();
+    expect(await asRole("authenticated",owner,update("null"))).toEqual([{reorder_level:null}]);
+  });
+});

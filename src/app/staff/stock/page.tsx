@@ -35,6 +35,20 @@ async function record(form: FormData) {
   const { error } = await client.rpc("adjust_stock", result.data);
   redirect(error ? "/staff/stock?status=failed" : "/staff/stock?status=saved");
 }
+async function setReorderLevel(form: FormData) {
+  "use server";
+  const client = await ownerClient();
+  const fields = z.object({
+    sku: z.string().trim().min(1).max(64),
+    level: z.union([z.literal(""), z.string().regex(/^[0-9]{1,6}$/).transform(Number).pipe(z.number().max(100000))]),
+  }).safeParse(Object.fromEntries(form));
+  if (!fields.success) redirect("/staff/stock?status=reorder-error#reorder");
+  const product = await client.from("products").select("id").eq("sku",fields.data.sku).maybeSingle();
+  if (product.error || !product.data) redirect("/staff/stock?status=reorder-error#reorder");
+  const result = await client.from("inventory").update({reorder_level: fields.data.level === "" ? null : fields.data.level})
+    .eq("product_id",product.data.id).eq("location_code","MAIN").select("product_id").maybeSingle();
+  redirect(result.error || !result.data ? "/staff/stock?status=reorder-error#reorder" : "/staff/stock?status=reorder-saved#reorder");
+}
 export default async function Stock({
   searchParams,
 }: PageProps<"/staff/stock">) {
@@ -55,7 +69,7 @@ export default async function Stock({
         Enter a positive quantity for stock received or a negative quantity for
         a correction. Reserved units remain allocated to customers.
       </p>
-      {params.status && (
+      {params.status && !String(params.status).startsWith("reorder-") && (
         <p role="status">
           {params.status === "saved"
             ? "Stock adjustment recorded."
@@ -87,7 +101,15 @@ export default async function Stock({
         </fieldset>
         <Button>Record adjustment</Button>
       </form>
-      <h2>Latest adjustments</h2>
+      <section id="reorder"><h2>Main shop reorder levels</h2>
+        <p>Alert staff when available units reach this level. Leave it blank to turn off alerts for the part.</p>
+        {params.status === "reorder-saved" && <p role="status">Reorder level saved.</p>}
+        {params.status === "reorder-error" && <p role="alert">Enter a SKU with a main-shop stock record and a whole number from 0 to 100,000, or leave the level blank.</p>}
+        <form action={setReorderLevel} className="sourcing-form"><fieldset><legend>Stock alert</legend>
+          <label>Product SKU<input name="sku" required maxLength={64}/></label>
+          <label>Reorder level<input name="level" type="number" min="0" max="100000" step="1"/></label>
+        </fieldset><Button>Save reorder level</Button></form>
+      </section><h2>Latest adjustments</h2>
       {data.length ? (
         <ul>
           {data.map((row) => {

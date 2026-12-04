@@ -23,8 +23,9 @@ export default async function Staff() {
   const client = await sessionClient();
   if (!client) redirect("/account");
   const { data, error } = await client.from("inventory")
-    .select("on_hand,reserved,location_code,shelf_reference,products(sku,name)").order("product_id").order("location_code").limit(500);
+    .select("on_hand,reserved,reorder_level,location_code,shelf_reference,products(sku,name)").order("product_id").order("location_code").limit(500);
   if (error) throw new Error("Inventory could not be loaded.");
+  const alerts = data.filter(row => row.reorder_level != null && row.on_hand - row.reserved <= row.reorder_level);
 
   return (
     <section className="shell staff-section">
@@ -33,6 +34,12 @@ export default async function Staff() {
       <Link href="/staff/pickups" className={buttonVariants({ variant: "outline" })}>Pickup orders</Link>
       {session.role === "owner" && <Link href="/staff/products" className={buttonVariants()}>Manage products</Link>}
       {session.role === "owner" && <Link href="/staff/stock" className={buttonVariants({variant:"outline"})}>Receive or adjust stock</Link>}{session.role === "owner" && <Link href="/staff/sales" className={buttonVariants({variant:"outline"})}>Daily sales report</Link>}<p>Signed in as {session.role}. Stock balances are managed in the local database during Phase 1.</p>
+      <section><h2>Low-stock alerts</h2>{alerts.length ? <ul>{alerts.map(row => {
+          const part = Array.isArray(row.products) ? row.products[0] : row.products;
+          return <li key={part.sku + ":" + row.location_code}><strong>{part.name}</strong> · {part.sku} · {row.location_code} · {row.on_hand - row.reserved} available (reorder level {row.reorder_level})</li>;
+        })}</ul> : <p>{data.some(row => row.reorder_level != null) ? "All monitored parts are above their reorder levels." : "No reorder levels have been set yet."}</p>}
+        {session.role === "owner" && <Link className="underline" href="/staff/stock#reorder">Set reorder levels</Link>}
+      </section>
       {data.length ? (
         <div className="table-scroll">
           <table>
